@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<section class="card narrow">
+  <h1>Your profile</h1>
+  <%- include('partials/errors') %>
+  <form class="stacked-form" method="POST" action="/profile">
+    <label for="displayName">Display name</label>
+    <input id="displayName" name="displayName" value="<%= values.displayName %>" maxlength="40" required>
+
+    <label for="bio">Bio</label>
+    <textarea id="bio" name="bio" rows="3" maxlength="200" aria-describedby="bio-hint"><%= values.bio %></textarea>
+    <p class="hint" id="bio-hint">Up to 200 characters about you.</p>
+
+    <fieldset class="colors">
+      <legend>Avatar colour</legend>
+      <% colors.forEach((color, index) => { %>
+        <label class="swatch">
+          <input type="radio" name="color" value="<%= color %>"<%= color === values.color ? ' checked' : '' %> required>
+          <span style="background-color: <%= color %>"></span>
+          <span class="visually-hidden">Colour <%= index + 1 %></span>
+        </label>
+      <% }) %>
+    </fieldset>
+
+    <div class="button-row">
+      <button class="button" type="submit">Save profile</button>
+      <a class="button secondary" href="/people/<%= currentUser.username %>">View profile</a>
+    </div>
+  </form>
+</section>
+<%- include('partials/footer') %>

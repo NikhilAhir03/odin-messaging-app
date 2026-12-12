@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<section class="card narrow profile">
+  <%- include('partials/avatar', { person, large: true }) %>
+  <h1><%= person.displayName %></h1>
+  <p class="muted">@<%= person.username %> &middot; <%= person.online ? 'Online' : 'Offline' %></p>
+  <% if (person.bio) { %>
+    <p class="bio"><%= person.bio %></p>
+  <% } else { %>
+    <p class="muted"><%= isMe ? "You haven't written a bio yet." : 'No bio yet.' %></p>
+  <% } %>
+  <p class="muted">Joined <%= formatTime(person.createdAt) %></p>
+  <% if (isMe) { %>
+    <a class="button" href="/profile">Edit your profile</a>
+  <% } else { %>
+    <a class="button" href="/messages/<%= person.username %>">Send a message</a>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

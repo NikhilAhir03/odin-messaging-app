@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+<div class="chat<%= other ? ' has-thread' : '' %>">
+  <aside class="conversations" aria-labelledby="conversations-heading">
+    <div class="pane-heading">
+      <h1 id="conversations-heading">Messages</h1>
+      <a class="button small" href="/people">New chat</a>
+    </div>
+    <% if (conversations.length === 0) { %>
+      <p class="empty">No conversations yet. <a href="/people">Find someone to message.</a></p>
+    <% } else { %>
+      <ul class="conversation-list">
+        <% conversations.forEach((conversation) => { %>
+          <li>
+            <a class="conversation<%= other && other.id === conversation.user.id ? ' current' : '' %>"
+               href="/messages/<%= conversation.user.username %>"
+               <%- other && other.id === conversation.user.id ? 'aria-current="page"' : '' %>>
+              <%- include('partials/avatar', { person: { ...conversation.user, online: conversation.online } }) %>
+              <span class="conversation-text">
+                <span class="conversation-name"><%= conversation.user.displayName %></span>
+                <span class="conversation-preview"><%= conversation.lastMessage.mine ? 'You: ' : '' %><%= conversation.lastMessage.body %></span>
+              </span>
+              <% if (conversation.unread > 0) { %>
+                <span class="unread"><%= conversation.unread %><span class="visually-hidden"> unread</span></span>
+              <% } %>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </aside>
+
+  <section class="thread-pane" aria-label="Conversation">
+    <% if (!other) { %>
+      <p class="empty tall">Choose a conversation, or start a new chat from the People page.</p>
+    <% } else { %>
+      <header class="thread-header">
+        <a class="back-link" href="/messages">&larr;<span class="visually-hidden"> All messages</span></a>
+        <%- include('partials/avatar', { person: other }) %>
+        <div>
+          <h2><a href="/people/<%= other.username %>"><%= other.displayName %></a></h2>
+          <p class="status-line" id="other-status"><%= other.online ? 'Online' : 'Offline' %></p>
+        </div>
+      </header>
+      <ol class="thread" id="thread" data-username="<%= other.username %>"
+          data-last-id="<%= messages.length ? messages[messages.length - 1].id : 0 %>" aria-live="polite">
+        <% messages.forEach((message) => { %>
+          <li class="bubble<%= message.mine ? ' mine' : '' %>" data-id="<%= message.id %>">
+            <p><%= message.body %></p>
+            <time datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatTime(message.createdAt) %></time>
+          </li>
+        <% }) %>
+      </ol>
+      <p class="empty" id="no-messages"<%- messages.length ? ' hidden' : '' %>>No messages yet. Say hello!</p>
+      <form class="composer" id="composer" method="POST" action="/messages/<%= other.username %>">
+        <label class="visually-hidden" for="message-body">Message <%= other.displayName %></label>
+        <textarea id="message-body" name="body" rows="2" maxlength="2000" placeholder="Write a message" required></textarea>
+        <button class="button" type="submit">Send</button>
+      </form>
+      <p class="form-error" id="composer-error" role="alert" hidden></p>
+    <% } %>
+  </section>
+</div>
+<script src="/chat.js" defer></script>
+<%- include('partials/footer') %>

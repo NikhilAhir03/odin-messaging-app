@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<section class="page">
+  <h1>People</h1>
+  <% if (people.length === 0) { %>
+    <p class="empty">Nobody else has joined yet. Invite a friend!</p>
+  <% } else { %>
+    <ul class="people-list">
+      <% people.forEach((person) => { %>
+        <li class="card person-row">
+          <%- include('partials/avatar', { person }) %>
+          <div class="person-text">
+            <a class="person-name" href="/people/<%= person.username %>"><%= person.displayName %></a>
+            <span class="muted">@<%= person.username %> &middot; <%= person.online ? 'Online' : 'Offline' %></span>
+          </div>
+          <a class="button small secondary" href="/messages/<%= person.username %>">Message<span class="visually-hidden"> <%= person.displayName %></span></a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

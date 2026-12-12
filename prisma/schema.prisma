@@ -1,0 +1,52 @@
+// Learn more about the Prisma schema: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique @db.VarChar(30)
+  passwordHash String    @map("password_hash")
+  displayName  String    @map("display_name") @db.VarChar(40)
+  bio          String    @default("") @db.VarChar(200)
+  // Background colour of the user's avatar
+  color        String    @default("#0f766e") @db.VarChar(7)
+  // Updated while the user is active, to show who is online
+  lastSeenAt   DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sent         Message[] @relation("sent")
+  received     Message[] @relation("received")
+
+  @@map("users")
+}
+
+model Message {
+  id          Int       @id @default(autoincrement())
+  body        String    @db.VarChar(2000)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  sender      User      @relation("sent", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId    Int       @map("sender_id")
+  recipient   User      @relation("received", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipientId Int       @map("recipient_id")
+
+  @@index([senderId, recipientId])
+  @@index([recipientId, senderId])
+  @@map("messages")
+}
+
+// Used by @quixo3/prisma-session-store to keep login sessions
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@map("sessions")
+}
